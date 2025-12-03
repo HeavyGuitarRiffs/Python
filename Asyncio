@@ -1,0 +1,160 @@
+"""
+Python Full Mega Boilerplate - Complete File with Function Comments
+
+Overview:
+- Creator: Guido van Rossum (1989)
+- Type: High-level, interpreted, multi-paradigm (procedural, OO, functional)
+- Popular sites/services built with Python: YouTube, Instagram, Spotify, Dropbox, Reddit
+
+This single file contains:
+- Basic types & functions with docstrings
+- Async example (asyncio)
+- Web API examples (Flask and FastAPI)
+- Database access (SQLAlchemy example)
+- Testing (pytest)
+- Packaging and deployment suggestions (Gunicorn, Uvicorn, Docker)
+"""
+
+# ======================= BASIC TYPES & FUNCTIONS =======================
+from typing import List, Dict, Optional
+
+# Creator and popular sites (in module-level comment above)
+
+def add_numbers(a: float, b: float) -> float:
+    """Add two numbers and return the sum.
+
+    Args:
+        a: first number
+        b: second number
+
+    Returns:
+        Sum of a and b
+    """
+    return a + b
+
+
+def mean(values: List[float]) -> Optional[float]:
+    """Compute the mean of a list of numbers.
+
+    Returns None for empty list.
+    """
+    if not values:
+        return None
+    return sum(values) / len(values)
+
+
+# ======================= ASYNCIO EXAMPLE =======================
+import asyncio
+
+async def async_task(n: int) -> int:
+    """Async task that waits n seconds then returns n."""
+    await asyncio.sleep(n)
+    return n
+
+async def run_tasks():
+    results = await asyncio.gather(async_task(1), async_task(2))
+    print("Async results:", results)
+
+
+# ======================= WEB API EXAMPLES =======================
+# Flask example (synchronous)
+# pip install flask
+from flask import Flask, request, jsonify
+
+flask_app = Flask(__name__)
+
+@flask_app.route('/add')
+def flask_add():
+    """HTTP GET /add?a=1&b=2 -> returns sum as JSON"""
+    a = float(request.args.get('a', 0))
+    b = float(request.args.get('b', 0))
+    return jsonify({'sum': add_numbers(a, b)})
+
+
+# FastAPI example (async, modern)
+# pip install fastapi uvicorn
+from fastapi import FastAPI
+
+fastapi_app = FastAPI()
+
+@fastapi_app.get('/add')
+async def fastapi_add(a: float = 0, b: float = 0):
+    """Async endpoint that returns sum"""
+    return {'sum': add_numbers(a, b)}
+
+
+# ======================= DATABASE (SQLAlchemy) =======================
+# pip install sqlalchemy
+from sqlalchemy import create_engine, Column, Integer, String
+from sqlalchemy.ext.declarative import declarative_base
+from sqlalchemy.orm import sessionmaker
+
+Base = declarative_base()
+
+class User(Base):
+    """Simple ORM User model."""
+    __tablename__ = 'users'
+    id = Column(Integer, primary_key=True)
+    name = Column(String)
+
+# Engine and session factory (SQLite example)
+engine = create_engine('sqlite:///:memory:', echo=False)
+Session = sessionmaker(bind=engine)
+
+
+def init_db():
+    """Create tables in the database."""
+    Base.metadata.create_all(engine)
+
+
+def create_user(name: str) -> User:
+    """Create and persist a new User."""
+    session = Session()
+    user = User(name=name)
+    session.add(user)
+    session.commit()
+    session.refresh(user)
+    session.close()
+    return user
+
+
+# ======================= TESTING (pytest) =======================
+# pip install pytest
+
+def test_add_numbers():
+    assert add_numbers(2, 3) == 5
+
+
+def test_mean():
+    assert mean([1,2,3]) == 2
+    assert mean([]) is None
+
+
+# ======================= DEPLOYMENT NOTES =======================
+# - For Flask: run with Gunicorn for production: gunicorn -w 4 mymodule:flask_app
+# - For FastAPI: run with Uvicorn or Gunicorn+Uvicorn workers: uvicorn mymodule:fastapi_app --host 0.0.0.0 --port 8000
+# - Docker: build image with Python base, install requirements, run Uvicorn/Gunicorn
+
+# Example Dockerfile snippet:
+# FROM python:3.11-slim
+# WORKDIR /app
+# COPY . /app
+# RUN pip install -r requirements.txt
+# CMD ["uvicorn", "mymodule:fastapi_app", "--host", "0.0.0.0", "--port", "8000"]
+
+
+# ======================= README =======================
+README = '''
+Python Mega Boilerplate
+
+Includes:
+- Basic functions with docstrings
+- Asyncio examples
+- Flask (sync) and FastAPI (async) web APIs
+- SQLAlchemy ORM usage
+- Testing with pytest
+- Deployment via Gunicorn/Uvicorn and Docker
+
+Creator: Guido van Rossum
+Popular sites: YouTube, Instagram, Spotify, Dropbox, Reddit
+'''
